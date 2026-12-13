@@ -88,6 +88,7 @@ function scheduleAdd(){modal('Хуваарьт хичээл нэмэх',`<div cl
 function modal(title,body,foot){$('modalRoot').innerHTML=`<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h2>${title}</h2><button class="close" onclick="closeModal()">✕</button></div>${body}<div class="actions" style="justify-content:flex-end;margin-top:18px">${foot}</div></div></div>`}
 function closeModal(){$('modalRoot').innerHTML=''}
 $('today').textContent=new Intl.DateTimeFormat('mn-MN',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date());
+ </script>
 <!-- САНСАРМАА СУРГУУЛЬ - НЭМЭЛТ БОЛОМЖУУД -->
 <style>
 #school-tools {
