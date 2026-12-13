@@ -3,193 +3,108 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sansarmaa School | Цахим сургууль</title>
+<title>Sansarmaa School</title>
 
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f3f6fc;
- color:#26334a;
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f1f5f9;
+  color:#1e293b;
 }
 header{
- background:linear-gradient(120deg,#315ac7,#278e9d);
- color:white;
- padding:22px;
+  background:#173b70;
+  color:white;
+  padding:22px 15px;
+  text-align:center;
 }
-.header-inner{
- max-width:1150px;
- margin:auto;
- display:flex;
- justify-content:space-between;
- align-items:center;
- flex-wrap:wrap;
- gap:15px;
-}
-.logo{font-size:23px;font-weight:bold}
-nav{
- display:flex;
- flex-wrap:wrap;
- gap:8px;
-}
-nav button{
- background:#ffffff22;
- color:white;
- border:1px solid #ffffff55;
- padding:10px 14px;
- border-radius:9px;
- cursor:pointer;
-}
-nav button:hover{background:#ffffff44}
+header h1{margin:0 0 7px}
+header p{margin:0;color:#dbeafe}
 .container{
- max-width:1150px;
- margin:25px auto;
- padding:0 15px;
-}
-.hero{
- background:white;
- border-radius:20px;
- padding:35px;
- box-shadow:0 5px 20px #0000000a;
-}
-.hero h1{color:#315ac7;font-size:30px}
-.hero p{line-height:1.7;color:#65718a}
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:17px;
- margin-top:22px;
+  max-width:1050px;
+  margin:25px auto;
+  padding:15px;
 }
 .card{
- background:white;
- padding:22px;
- border-radius:16px;
- box-shadow:0 4px 15px #0000000a;
+  background:white;
+  padding:22px;
+  border-radius:15px;
+  box-shadow:0 3px 12px #00000012;
+  margin-bottom:18px;
 }
-.card h3{color:#315ac7;margin-top:0}
-.card p{color:#68758b;line-height:1.5}
-.btn{
- background:#315ac7;
- color:white;
- border:0;
- border-radius:9px;
- padding:11px 16px;
- cursor:pointer;
- margin:4px 3px 4px 0;
+h2{color:#173b70}
+.roles{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
 }
-.btn:hover{opacity:.85}
-.btn.green{background:#278e79}
-.btn.red{background:#d95365}
-input,select,textarea{
- width:100%;
- padding:12px;
- margin:7px 0 13px;
- border:1px solid #dce2ed;
- border-radius:9px;
- font-size:14px;
+.role{
+  text-align:center;
+  border:2px solid #dbeafe;
+  cursor:pointer;
+  transition:.2s;
 }
-textarea{min-height:85px;resize:vertical}
-label{font-size:14px;font-weight:bold}
-.section{display:none}
-.section.active{display:block}
-.notice{
- padding:14px;
- border-radius:10px;
- background:#eaf0ff;
- margin:12px 0;
- line-height:1.6;
+.role:hover{
+  border-color:#2563eb;
+  transform:translateY(-3px);
 }
+.icon{font-size:45px}
+button{
+  border:0;
+  border-radius:9px;
+  background:#2563eb;
+  color:white;
+  padding:11px 18px;
+  cursor:pointer;
+  font-size:15px;
+  margin:5px 3px;
+}
+button:hover{background:#173b70}
+input,textarea,select{
+  width:100%;
+  padding:12px;
+  margin:7px 0 13px;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  font-size:15px;
+}
+textarea{min-height:85px}
+.hidden{display:none}
+.logout{background:#dc2626}
 .item{
- background:#fff;
- padding:15px;
- border-radius:12px;
- margin:10px 0;
- border:1px solid #e9edf5;
+  background:#f8fafc;
+  border-left:4px solid #2563eb;
+  padding:14px;
+  margin:10px 0;
+  border-radius:7px;
+  overflow-wrap:anywhere;
 }
-.item small{color:#78849a}
+.small{color:#64748b;font-size:13px}
 footer{
- text-align:center;
- color:#8590a5;
- padding:30px;
+  text-align:center;
+  padding:25px;
+  color:#64748b;
 }
-.badge{
- display:inline-block;
- padding:5px 10px;
- border-radius:20px;
- background:#e4f5ed;
- color:#208260;
- font-size:12px;
+.chat-button{
+  position:fixed;
+  right:20px;
+  bottom:20px;
+  border-radius:50%;
+  width:60px;
+  height:60px;
+  font-size:27px;
+  box-shadow:0 3px 12px #0004;
 }
-#assistantButton{
- position:fixed;
- right:20px;
- bottom:20px;
- z-index:1000;
- background:linear-gradient(135deg,#315ac7,#278e9d);
- color:white;
- border:0;
- border-radius:30px;
- padding:15px 20px;
- font-size:15px;
- font-weight:bold;
- box-shadow:0 5px 20px #0003;
- cursor:pointer;
-}
-#assistant{
- display:none;
- position:fixed;
- right:20px;
- bottom:85px;
- width:350px;
- max-width:calc(100vw - 30px);
- height:450px;
- background:white;
- border-radius:17px;
- box-shadow:0 8px 35px #0004;
- z-index:1001;
- overflow:hidden;
-}
-#assistantHeader{
- background:linear-gradient(135deg,#315ac7,#278e9d);
- color:white;
- padding:15px;
- display:flex;
- justify-content:space-between;
- font-weight:bold;
-}
-#chatMessages{
- height:330px;
- overflow-y:auto;
- padding:12px;
- background:#f4f7fc;
-}
-.message{
- background:#e5edff;
- border-radius:12px;
- padding:11px;
- margin:8px 0;
- font-size:14px;
- line-height:1.5;
- max-width:90%;
-}
-.message.me{
- background:#dff4eb;
- margin-left:auto;
-}
-#chatArea{
- display:flex;
- gap:5px;
- padding:9px;
-}
-#chatInput{margin:0;min-width:0}
-#chatArea button{margin:0}
-@media(max-width:600px){
- .hero{padding:23px}
- .hero h1{font-size:24px}
- .header-inner{align-items:flex-start}
- nav{width:100%}
- nav button{font-size:12px;padding:9px}
+#chatBox{
+  position:fixed;
+  right:20px;
+  bottom:90px;
+  width:min(330px,calc(100% - 40px));
+  background:white;
+  border-radius:14px;
+  padding:15px;
+  box-shadow:0 3px 20px #0003;
 }
 </style>
 </head>
@@ -197,405 +112,422 @@ footer{
 <body>
 
 <header>
- <div class="header-inner">
-  <div class="logo">🎓 SANSARMAA SCHOOL</div>
-  <nav>
-   <button onclick="showPage('home')">Нүүр</button>
-   <button onclick="showPage('teacher')">Багш</button>
-   <button onclick="showPage('student')">Сурагч</button>
-   <button onclick="showPage('parent')">Эцэг эх</button>
-   <button onclick="showPage('materials')">Материал</button>
-   <button onclick="showPage('news')">Мэдээ</button>
-  </nav>
- </div>
+  <h1>🏫 SANSARMAA SCHOOL</h1>
+  <p>Мэдлэг боловсрол — Ирээдүйн амжилт</p>
 </header>
 
 <div class="container">
 
-<!-- НҮҮР -->
-<section id="home" class="section active">
- <div class="hero">
-  <span class="badge">ЦАХИМ СУРГАЛТЫН ПЛАТФОРМ</span>
-  <h1>Тавтай морилно уу! 👋</h1>
-  <p>
-   Sansarmaa School цахим сургалтын порталд тавтай морил.
-   Эндээс хичээлийн материал, даалгавар, шалгалт,
-   ирц болон сурлагын мэдээллээ харах боломжтой.
-  </p>
-  <button class="btn" onclick="showPage('student')">Сурагчийн хэсэг</button>
-  <button class="btn green" onclick="showPage('teacher')">Багшийн хэсэг</button>
- </div>
+<!-- НҮҮР ХУУДАС -->
+<section id="home">
+  <div class="card" style="text-align:center">
+    <h2>Тавтай морилно уу!</h2>
+    <p>Та өөрийн эрхээр нэвтэрч сургалтын системийг ашиглана уу.</p>
+  </div>
 
- <div class="grid">
-  <div class="card">
-   <h3>📚 Хичээлийн материал</h3>
-   <p>Хичээлийн файл, сурах бичиг болон нэмэлт материалаа үзээрэй.</p>
-   <button class="btn" onclick="showPage('materials')">Үзэх</button>
+  <div class="roles">
+    <div class="card role" onclick="showLogin('teacher')">
+      <div class="icon">👩‍🏫</div>
+      <h2>Багш</h2>
+      <p>Материал, даалгавар, дүн, ирц</p>
+      <button>Багшаар нэвтрэх</button>
+    </div>
+
+    <div class="card role" onclick="showLogin('student')">
+      <div class="icon">🎓</div>
+      <h2>Сурагч</h2>
+      <p>Хичээл, материал, даалгавар</p>
+      <button>Сурагчаар нэвтрэх</button>
+    </div>
+
+    <div class="card role" onclick="showLogin('parent')">
+      <div class="icon">👨‍👩‍👧</div>
+      <h2>Эцэг эх</h2>
+      <p>Хүүхдийн дүн, ирцийн мэдээлэл</p>
+      <button>Эцэг эхээр нэвтрэх</button>
+    </div>
   </div>
-  <div class="card">
-   <h3>📝 Даалгавар</h3>
-   <p>Даалгавраа харах, файл хавсаргаж илгээх боломжтой.</p>
-   <button class="btn" onclick="showPage('student')">Үзэх</button>
-  </div>
-  <div class="card">
-   <h3>📊 Сурлагын мэдээлэл</h3>
-   <p>Ирц, дүн болон шалгалтын мэдээллээ хараарай.</p>
-   <button class="btn" onclick="showPage('parent')">Үзэх</button>
-  </div>
-  <div class="card">
-   <h3>🤖 Цахим туслах</h3>
-   <p>Баруун доод булангийн товчийг дарж асуултаа бичээрэй.</p>
-   <button class="btn" onclick="toggleAssistant()">Нээх</button>
-  </div>
- </div>
 </section>
 
-<!-- БАГШ -->
-<section id="teacher" class="section">
- <div class="hero">
-  <h1>👩‍🏫 Багшийн хэсэг</h1>
-  <p>Хичээлийн материал, даалгавар болон зарлалаа оруулна уу.</p>
- </div>
-
- <div class="grid">
+<!-- НЭВТРЭХ ХЭСЭГ -->
+<section id="login" class="hidden">
   <div class="card">
-   <h3>📚 Материал нэмэх</h3>
-   <label>Хичээлийн нэр</label>
-   <input id="materialTitle" placeholder="Жишээ: Монголын түүх">
-   <label>Тайлбар</label>
-   <textarea id="materialDesc" placeholder="Материалын тайлбар"></textarea>
-   <label>Файл сонгох</label>
-   <input type="file" id="materialFile">
-   <button class="btn" onclick="addMaterial()">Материал хадгалах</button>
-  </div>
+    <button onclick="goHome()">← Буцах</button>
+    <h2 id="loginTitle">Нэвтрэх</h2>
 
-  <div class="card">
-   <h3>📝 Даалгавар өгөх</h3>
-   <label>Даалгаврын нэр</label>
-   <input id="taskTitle" placeholder="Даалгаврын нэр">
-   <label>Даалгаврын тайлбар</label>
-   <textarea id="taskDesc" placeholder="Даалгаврын нөхцөл"></textarea>
-   <label>Дуусах хугацаа</label>
-   <input type="date" id="taskDate">
-   <button class="btn green" onclick="addTask()">Даалгавар оруулах</button>
-  </div>
+    <label>Нэвтрэх нэр</label>
+    <input id="username" placeholder="Нэвтрэх нэр">
 
-  <div class="card">
-   <h3>📢 Зарлал оруулах</h3>
-   <input id="newsTitle" placeholder="Зарлалын гарчиг">
-   <textarea id="newsDesc" placeholder="Зарлалын агуулга"></textarea>
-   <button class="btn" onclick="addNews()">Зарлал нийтлэх</button>
-  </div>
- </div>
+    <label>Нууц үг</label>
+    <input id="password" type="password" placeholder="Нууц үг">
 
- <div class="card" style="margin-top:20px">
-  <h3>📨 Сурагчдын илгээсэн даалгавар</h3>
-  <div id="teacherSubmissions"></div>
- </div>
+    <button onclick="login()">Нэвтрэх</button>
+
+    <p class="small" id="loginHint"></p>
+    <p id="loginError" style="color:red"></p>
+  </div>
 </section>
 
-<!-- СУРАГЧ -->
-<section id="student" class="section">
- <div class="hero">
-  <h1>👨‍🎓 Сурагчийн хэсэг</h1>
-  <p>Хичээлээ судалж, даалгавраа хугацаанд нь илгээгээрэй.</p>
- </div>
-
- <div class="grid">
+<!-- БАГШИЙН ХЭСЭГ -->
+<section id="teacher" class="hidden">
   <div class="card">
-   <h3>📝 Даалгаврууд</h3>
-   <div id="studentTasks"></div>
+    <button class="logout" onclick="logout()">Гарах</button>
+    <h2>👩‍🏫 Багшийн самбар</h2>
+    <p>Сургалтын мэдээллээ энд удирдана.</p>
   </div>
 
   <div class="card">
-   <h3>📤 Даалгавар илгээх</h3>
-   <label>Нэр</label>
-   <input id="studentName" placeholder="Өөрийн нэр">
-   <label>Даалгаврын нэр</label>
-   <input id="submissionTitle" placeholder="Даалгаврын нэр">
-   <label>Хариулт</label>
-   <textarea id="submissionText" placeholder="Хариултаа бичнэ үү"></textarea>
-   <label>Файл хавсаргах (2 хүртэл)</label>
-   <input type="file" id="submissionFiles" multiple>
-   <button class="btn green" onclick="submitTask()">Даалгавар илгээх</button>
-   <small>Файлын хэмжээ их бол хадгалах боломжгүй байж болно.</small>
+    <h2>📚 Хичээлийн материал нэмэх</h2>
+    <input id="materialTitle" placeholder="Материалын гарчиг">
+    <textarea id="materialText" placeholder="Материалын тайлбар эсвэл хичээлийн агуулга"></textarea>
+    <input id="materialLink" placeholder="Материалын холбоос (байвал)">
+    <button onclick="addMaterial()">Материал нэмэх</button>
   </div>
- </div>
+
+  <div class="card">
+    <h2>📝 Даалгавар өгөх</h2>
+    <input id="taskTitle" placeholder="Даалгаврын нэр">
+    <textarea id="taskText" placeholder="Даалгаврын заавар"></textarea>
+    <input id="taskDate" type="date">
+    <button onclick="addTask()">Даалгавар нэмэх</button>
+  </div>
+
+  <div class="card">
+    <h2>📊 Сурагчийн дүн оруулах</h2>
+    <input id="gradeStudent" placeholder="Сурагчийн нэр">
+    <input id="gradeSubject" placeholder="Хичээлийн нэр">
+    <input id="gradeValue" type="number" min="0" max="100" placeholder="Дүн (0-100)">
+    <button onclick="addGrade()">Дүн хадгалах</button>
+  </div>
+
+  <div class="card">
+    <h2>📅 Ирц бүртгэх</h2>
+    <input id="attendanceStudent" placeholder="Сурагчийн нэр">
+    <select id="attendanceStatus">
+      <option value="Ирсэн">Ирсэн</option>
+      <option value="Тасалсан">Тасалсан</option>
+      <option value="Өвчтэй">Өвчтэй</option>
+      <option value="Чөлөөтэй">Чөлөөтэй</option>
+    </select>
+    <button onclick="addAttendance()">Ирц хадгалах</button>
+  </div>
+
+  <div class="card">
+    <h2>📥 Сурагчдын илгээсэн даалгавар</h2>
+    <div id="submissions"></div>
+  </div>
 </section>
 
-<!-- ЭЦЭГ ЭХ -->
-<section id="parent" class="section">
- <div class="hero">
-  <h1>👨‍👩‍👧 Эцэг эхийн хэсэг</h1>
-  <p>Хүүхдийнхээ сурлагын мэдээллийг хянах хэсэг.</p>
- </div>
- <div class="grid">
+<!-- СУРАГЧИЙН ХЭСЭГ -->
+<section id="student" class="hidden">
   <div class="card">
-   <h3>📊 Дүн</h3>
-   <p>Сурагчийн дүнгийн мэдээлэл энд харагдана.</p>
-   <div id="grades">Одоогоор дүн оруулаагүй байна.</div>
+    <button class="logout" onclick="logout()">Гарах</button>
+    <h2>🎓 Сурагчийн булан</h2>
+    <p>Хичээлийн материал болон даалгавраа хараарай.</p>
   </div>
+
   <div class="card">
-   <h3>📅 Ирц</h3>
-   <div id="attendance">Одоогоор ирцийн мэдээлэл оруулаагүй байна.</div>
+    <h2>📚 Хичээлийн материал</h2>
+    <div id="studentMaterials"></div>
   </div>
- </div>
+
+  <div class="card">
+    <h2>📝 Даалгавар</h2>
+    <div id="studentTasks"></div>
+  </div>
+
+  <div class="card">
+    <h2>📤 Даалгавар илгээх</h2>
+    <input id="submissionStudent" placeholder="Өөрийн нэр">
+    <input id="submissionTask" placeholder="Даалгаврын нэр">
+    <textarea id="submissionText" placeholder="Хариулт эсвэл ажлын холбоос"></textarea>
+    <button onclick="submitTask()">Даалгавар илгээх</button>
+  </div>
+
+  <div class="card">
+    <h2>📊 Миний дүн</h2>
+    <div id="studentGrades"></div>
+  </div>
 </section>
 
-<!-- МАТЕРИАЛ -->
-<section id="materials" class="section">
- <div class="hero">
-  <h1>📚 Хичээлийн материал</h1>
-  <p>Багшийн оруулсан хичээлийн материалууд.</p>
-  <p>
-   <a href="https://econtent.edu.mn/book/8rangi" target="_blank">
-    📖 8-р ангийн цахим сурах бичиг үзэх
-   </a>
-  </p>
- </div>
- <div id="materialList"></div>
-</section>
+<!-- ЭЦЭГ ЭХИЙН ХЭСЭГ -->
+<section id="parent" class="hidden">
+  <div class="card">
+    <button class="logout" onclick="logout()">Гарах</button>
+    <h2>👨‍👩‍👧 Эцэг эхийн булан</h2>
+    <p>Хүүхдийнхээ нэрээр хайж мэдээллийг харна уу.</p>
+    <input id="parentChild" placeholder="Хүүхдийн нэр">
+    <button onclick="showParentInfo()">Мэдээлэл харах</button>
+  </div>
 
-<!-- МЭДЭЭ -->
-<section id="news" class="section">
- <div class="hero">
-  <h1>📢 Мэдээ, зарлал</h1>
-  <p>Сургуулийн мэдээлэл болон зарлалууд.</p>
- </div>
- <div id="newsList"></div>
+  <div class="card">
+    <h2>📊 Хүүхдийн дүн</h2>
+    <div id="parentGrades"></div>
+  </div>
+
+  <div class="card">
+    <h2>📅 Хүүхдийн ирц</h2>
+    <div id="parentAttendance"></div>
+  </div>
 </section>
 
 </div>
 
 <footer>
- © 2026 Sansarmaa School | Цахим сургалтын платформ
+  © 2026 SANSARMAA SCHOOL
 </footer>
 
-<!-- ЦАХИМ ТУСЛАХ -->
-<button id="assistantButton" onclick="toggleAssistant()">
- 🤖 Цахим туслах
-</button>
+<!-- AI ТУСЛАХ -->
+<button class="chat-button" onclick="toggleChat()">🤖</button>
 
-<div id="assistant">
- <div id="assistantHeader">
-  <span>🤖 Цахим туслах</span>
-  <button onclick="toggleAssistant()" style="background:none;color:white;border:0;cursor:pointer">✕</button>
- </div>
-
- <div id="chatMessages">
-  <div class="message">
-   Сайн байна уу? 👋<br>
-   Би таны сургалтын цахим туслах байна.
-   Надаас хичээл, даалгаврын талаар асуугаарай.
+<div id="chatBox" class="hidden">
+  <h3>🤖 AI туслах</h3>
+  <p class="small">Сургалтын туслах хэсэг.</p>
+  <div id="chatMessages" class="item">
+    Сайн байна уу! Би Сансармаа сургуулийн туслах байна.
   </div>
- </div>
-
- <div id="chatArea">
-  <input id="chatInput" placeholder="Асуултаа бичнэ үү..."
-   onkeydown="if(event.key==='Enter')sendMessage()">
-  <button class="btn" onclick="sendMessage()">➤</button>
- </div>
+  <input id="chatInput" placeholder="Асуултаа бичнэ үү">
+  <button onclick="sendChat()">Илгээх</button>
+  <button onclick="toggleChat()">Хаах</button>
 </div>
 
 <script>
+const accounts = {
+  teacher:{username:"bagsh",password:"1234",title:"Багш"},
+  student:{username:"suragch",password:"1234",title:"Сурагч"},
+  parent:{username:"etseg",password:"1234",title:"Эцэг эх"}
+};
+
+let currentRole = "";
+
 function getData(key){
- try{return JSON.parse(localStorage.getItem(key)||"[]")}
- catch(e){return []}
+  try{return JSON.parse(localStorage.getItem(key)) || []}
+  catch(e){return []}
 }
+
 function saveData(key,data){
- localStorage.setItem(key,JSON.stringify(data));
-}
-
-function showPage(id){
- document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- renderAll();
- window.scrollTo(0,0);
-}
-
-function addMaterial(){
- const title=document.getElementById("materialTitle").value.trim();
- const desc=document.getElementById("materialDesc").value.trim();
- const file=document.getElementById("materialFile").files[0];
-
- if(!title){alert("Хичээлийн нэрээ бичнэ үү.");return}
-
- if(file && file.size>1500000){
-  alert("Энэ демо хувилбарт файл 1.5MB-аас бага байх хэрэгтэй.");
-  return;
- }
-
- const reader=new FileReader();
- reader.onload=function(){
-  const data=getData("materials");
-  data.push({
-   title,desc,
-   fileName:file?file.name:"",
-   fileData:file?reader.result:"",
-   date:new Date().toLocaleDateString()
-  });
-  saveData("materials",data);
-  document.getElementById("materialTitle").value="";
-  document.getElementById("materialDesc").value="";
-  document.getElementById("materialFile").value="";
-  alert("Материал хадгалагдлаа.");
-  renderAll();
- };
- if(file)reader.readAsDataURL(file);
- else reader.onload();
-}
-
-function addTask(){
- const title=document.getElementById("taskTitle").value.trim();
- const desc=document.getElementById("taskDesc").value.trim();
- const date=document.getElementById("taskDate").value;
- if(!title){alert("Даалгаврын нэрээ бичнэ үү.");return}
- const tasks=getData("tasks");
- tasks.push({title,desc,date});
- saveData("tasks",tasks);
- document.getElementById("taskTitle").value="";
- document.getElementById("taskDesc").value="";
- document.getElementById("taskDate").value="";
- alert("Даалгавар нэмэгдлээ.");
- renderAll();
-}
-
-function addNews(){
- const title=document.getElementById("newsTitle").value.trim();
- const desc=document.getElementById("newsDesc").value.trim();
- if(!title){alert("Гарчгаа бичнэ үү.");return}
- const news=getData("news");
- news.unshift({title,desc,date:new Date().toLocaleDateString()});
- saveData("news",news);
- document.getElementById("newsTitle").value="";
- document.getElementById("newsDesc").value="";
- alert("Зарлал нийтлэгдлээ.");
- renderAll();
-}
-
-function submitTask(){
- const name=document.getElementById("studentName").value.trim();
- const title=document.getElementById("submissionTitle").value.trim();
- const answer=document.getElementById("submissionText").value.trim();
- const files=document.getElementById("submissionFiles").files;
-
- if(!name||!title){alert("Нэр болон даалгаврын нэрээ бичнэ үү.");return}
- if(files.length>2){alert("Хамгийн ихдээ 2 файл хавсаргана.");return}
- if(files.length && [...files].some(f=>f.size>1500000)){
-  alert("Файл бүр 1.5MB-аас бага байх шаардлагатай.");
-  return;
- }
-
- const selected=[...files];
- const results=[];
- let count=0;
-
- function finish(){
-  const submissions=getData("submissions");
-  submissions.push({
-   name,title,answer,
-   files:results,
-   date:new Date().toLocaleString()
-  });
-  saveData("submissions",submissions);
-  document.getElementById("submissionTitle").value="";
-  document.getElementById("submissionText").value="";
-  document.getElementById("submissionFiles").value="";
-  alert("Даалгавар илгээгдлээ.");
-  renderAll();
- }
-
- if(selected.length===0){finish();return}
-
- selected.forEach(file=>{
-  const reader=new FileReader();
-  reader.onload=function(){
-   results.push({name:file.name,data:reader.result});
-   count++;
-   if(count===selected.length)finish();
-  };
-  reader.readAsDataURL(file);
- });
-}
-
-function renderAll(){
- const materials=getData("materials");
- document.getElementById("materialList").innerHTML=
- materials.length?materials.map(m=>`
- <div class="item">
-  <h3>${escapeHTML(m.title)}</h3>
-  <p>${escapeHTML(m.desc)}</p>
-  <small>${escapeHTML(m.date)}</small><br>
-  ${m.fileData?`<a href="${m.fileData}" download="${escapeHTML(m.fileName)}">📥 ${escapeHTML(m.fileName)} татах</a>`:""}
- </div>`).join(""):"<p>Одоогоор материал алга.</p>";
-
- const tasks=getData("tasks");
- document.getElementById("studentTasks").innerHTML=
- tasks.length?tasks.map(t=>`
- <div class="item">
-  <b>${escapeHTML(t.title)}</b>
-  <p>${escapeHTML(t.desc)}</p>
-  <small>Дуусах хугацаа: ${escapeHTML(t.date||"Тодорхойгүй")}</small>
- </div>`).join(""):"Даалгавар алга.";
-
- const news=getData("news");
- document.getElementById("newsList").innerHTML=
- news.length?news.map(n=>`
- <div class="item">
-  <h3>${escapeHTML(n.title)}</h3>
-  <p>${escapeHTML(n.desc)}</p>
-  <small>${escapeHTML(n.date)}</small>
- </div>`).join(""):"Одоогоор зарлал алга.";
-
- const submissions=getData("submissions");
- document.getElementById("teacherSubmissions").innerHTML=
- submissions.length?submissions.map(s=>`
- <div class="item">
-  <b>${escapeHTML(s.name)} — ${escapeHTML(s.title)}</b>
-  <p>${escapeHTML(s.answer)}</p>
-  <small>${escapeHTML(s.date)}</small>
-  <div>${(s.files||[]).map(f=>`
-   <p><a href="${f.data}" download="${escapeHTML(f.name)}">📎 ${escapeHTML(f.name)}</a></p>
-  `).join("")}</div>
- </div>`).join(""):"Илгээсэн даалгавар алга.";
+  localStorage.setItem(key,JSON.stringify(data));
 }
 
 function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+  return String(value ?? "").replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
 }
 
-function toggleAssistant(){
- const box=document.getElementById("assistant");
- box.style.display=box.style.display==="block"?"none":"block";
- if(box.style.display==="block"){
-  document.getElementById("chatInput").focus();
- }
+function showOnly(id){
+  ["home","login","teacher","student","parent"].forEach(function(x){
+    document.getElementById(x).classList.add("hidden");
+  });
+  document.getElementById(id).classList.remove("hidden");
 }
 
-function sendMessage(){
- const input=document.getElementById("chatInput");
- const messages=document.getElementById("chatMessages");
- const question=input.value.trim();
- if(!question)return;
-
- const user=document.createElement("div");
- user.className="message me";
- user.textContent=question;
- messages.appendChild(user);
-
- const reply=document.createElement("div");
- reply.className="message";
- reply.textContent=
- "Таны асуултыг хүлээн авлаа. 🤖 Одоогоор цахим туслахын чатны загвар ажиллаж байна. Жинхэнэ AI хариулт өгөхийн тулд AI үйлчилгээг холбох шаардлагатай.";
- messages.appendChild(reply);
-
- input.value="";
- messages.scrollTop=messages.scrollHeight;
+function goHome(){
+  showOnly("home");
 }
 
-renderAll();
+function showLogin(role){
+  currentRole=role;
+  showOnly("login");
+  document.getElementById("loginTitle").textContent=accounts[role].title+" нэвтрэх";
+  document.getElementById("username").value="";
+  document.getElementById("password").value="";
+  document.getElementById("loginError").textContent="";
+  document.getElementById("loginHint").textContent=
+    "Туршилтын нэвтрэх нэр: "+accounts[role].username+
+    " | Нууц үг: 1234";
+}
+
+function login(){
+  const u=document.getElementById("username").value.trim();
+  const p=document.getElementById("password").value;
+  const account=accounts[currentRole];
+
+  if(u===account.username && p===account.password){
+    showOnly(currentRole);
+    if(currentRole==="teacher") renderSubmissions();
+    if(currentRole==="student") renderStudent();
+  }else{
+    document.getElementById("loginError").textContent=
+      "Нэвтрэх нэр эсвэл нууц үг буруу байна.";
+  }
+}
+
+function logout(){
+  currentRole="";
+  goHome();
+}
+
+function addMaterial(){
+  const title=document.getElementById("materialTitle").value.trim();
+  const text=document.getElementById("materialText").value.trim();
+  const link=document.getElementById("materialLink").value.trim();
+
+  if(!title || (!text && !link)){
+    alert("Гарчиг болон материалын агуулга эсвэл холбоос оруулна уу.");
+    return;
+  }
+
+  const data=getData("materials");
+  data.push({title,text,link});
+  saveData("materials",data);
+
+  alert("Материал хадгалагдлаа.");
+  document.getElementById("materialTitle").value="";
+  document.getElementById("materialText").value="";
+  document.getElementById("materialLink").value="";
+}
+
+function addTask(){
+  const title=document.getElementById("taskTitle").value.trim();
+  const text=document.getElementById("taskText").value.trim();
+  const date=document.getElementById("taskDate").value;
+
+  if(!title || !text){
+    alert("Даалгаврын нэр болон зааврыг оруулна уу.");
+    return;
+  }
+
+  const data=getData("tasks");
+  data.push({title,text,date});
+  saveData("tasks",data);
+
+  alert("Даалгавар нэмэгдлээ.");
+  document.getElementById("taskTitle").value="";
+  document.getElementById("taskText").value="";
+  document.getElementById("taskDate").value="";
+}
+
+function addGrade(){
+  const name=document.getElementById("gradeStudent").value.trim();
+  const subject=document.getElementById("gradeSubject").value.trim();
+  const value=document.getElementById("gradeValue").value;
+
+  if(!name || !subject || value==="" || Number(value)<0 || Number(value)>100){
+    alert("Нэр, хичээл, 0-100 хооронд дүн оруулна уу.");
+    return;
+  }
+
+  const data=getData("grades");
+  data.push({name,subject,value:Number(value)});
+  saveData("grades",data);
+
+  alert("Дүн хадгалагдлаа.");
+  document.getElementById("gradeStudent").value="";
+  document.getElementById("gradeSubject").value="";
+  document.getElementById("gradeValue").value="";
+}
+
+function addAttendance(){
+  const name=document.getElementById("attendanceStudent").value.trim();
+  const status=document.getElementById("attendanceStatus").value;
+
+  if(!name){
+    alert("Сурагчийн нэр оруулна уу.");
+    return;
+  }
+
+  const data=getData("attendance");
+  data.push({name,status,date:new Date().toLocaleDateString("mn-MN")});
+  saveData("attendance",data);
+
+  alert("Ирц хадгалагдлаа.");
+  document.getElementById("attendanceStudent").value="";
+}
+
+function renderStudent(){
+  const materials=getData("materials");
+  const tasks=getData("tasks");
+
+  document.getElementById("studentMaterials").innerHTML=
+    materials.length ? materials.map(m=>`
+      <div class="item">
+        <b>${escapeHTML(m.title)}</b>
+        <p>${escapeHTML(m.text)}</p>
+        ${m.link ? `<a href="${escapeHTML(m.link)}" target="_blank" rel="noopener">Материал нээх</a>` : ""}
+      </div>`).join("") : "Одоогоор материал оруулаагүй байна.";
+
+  document.getElementById("studentTasks").innerHTML=
+    tasks.length ? tasks.map(t=>`
+      <div class="item">
+        <b>${escapeHTML(t.title)}</b>
+        <p>${escapeHTML(t.text)}</p>
+        <span class="small">Дуусах хугацаа: ${escapeHTML(t.date || "Тодорхойгүй")}</span>
+      </div>`).join("") : "Одоогоор даалгавар алга.";
+
+  const grades=getData("grades");
+  document.getElementById("studentGrades").innerHTML=
+    grades.length ? grades.map(g=>`
+      <div class="item">${escapeHTML(g.subject)}: <b>${escapeHTML(g.value)}</b></div>
+    `).join("") : "Одоогоор дүн оруулаагүй байна.";
+}
+
+function submitTask(){
+  const name=document.getElementById("submissionStudent").value.trim();
+  const task=document.getElementById("submissionTask").value.trim();
+  const text=document.getElementById("submissionText").value.trim();
+
+  if(!name || !task || !text){
+    alert("Бүх талбарыг бөглөнө үү.");
+    return;
+  }
+
+  const data=getData("submissions");
+  data.push({name,task,text,date:new Date().toLocaleString("mn-MN")});
+  saveData("submissions",data);
+
+  alert("Даалгавар илгээгдлээ.");
+  document.getElementById("submissionTask").value="";
+  document.getElementById("submissionText").value="";
+}
+
+function renderSubmissions(){
+  const data=getData("submissions");
+  document.getElementById("submissions").innerHTML=
+    data.length ? data.map(s=>`
+      <div class="item">
+        <b>${escapeHTML(s.name)}</b> — ${escapeHTML(s.task)}
+        <p>${escapeHTML(s.text)}</p>
+        <span class="small">${escapeHTML(s.date)}</span>
+      </div>`).join("") : "Одоогоор даалгавар ирээгүй байна.";
+}
+
+function showParentInfo(){
+  const name=document.getElementById("parentChild").value.trim().toLowerCase();
+
+  if(!name){
+    alert("Хүүхдийн нэр оруулна уу.");
+    return;
+  }
+
+  const grades=getData("grades").filter(g=>g.name.toLowerCase()===name);
+  const attendance=getData("attendance").filter(a=>a.name.toLowerCase()===name);
+
+  document.getElementById("parentGrades").innerHTML=
+    grades.length ? grades.map(g=>`
+      <div class="item">${escapeHTML(g.subject)}: <b>${escapeHTML(g.value)}</b></div>
+    `).join("") : "Одоогоор дүн олдсонгүй.";
+
+  document.getElementById("parentAttendance").innerHTML=
+    attendance.length ? attendance.map(a=>`
+      <div class="item">${escapeHTML(a.date)} — ${escapeHTML(a.status)}</div>
+    `).join("") : "Одоогоор ирцийн мэдээлэл олдсонгүй.";
+}
+
+function toggleChat(){
+  document.getElementById("chatBox").classList.toggle("hidden");
+}
+
+function sendChat(){
+  const input=document.getElementById("chatInput");
+  const message=input.value.trim();
+  if(!message)return;
+
+  const box=document.getElementById("chatMessages");
+  box.innerHTML += "<p><b>Та:</b> "+escapeHTML(message)+"</p>";
+  box.innerHTML += "<p><b>Туслах:</b> Одоогоор AI холболт хийгдээгүй байна. Багшаасаа лавлах эсвэл сургалтын материалаа шалгана уу.</p>";
+  input.value="";
+}
 </script>
 
 </body>
