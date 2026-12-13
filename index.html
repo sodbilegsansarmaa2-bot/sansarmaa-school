@@ -88,4 +88,223 @@ function scheduleAdd(){modal('Хуваарьт хичээл нэмэх',`<div cl
 function modal(title,body,foot){$('modalRoot').innerHTML=`<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h2>${title}</h2><button class="close" onclick="closeModal()">✕</button></div>${body}<div class="actions" style="justify-content:flex-end;margin-top:18px">${foot}</div></div></div>`}
 function closeModal(){$('modalRoot').innerHTML=''}
 $('today').textContent=new Intl.DateTimeFormat('mn-MN',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date());
+<!-- САНСАРМАА СУРГУУЛЬ - НЭМЭЛТ БОЛОМЖУУД -->
+<style>
+#school-tools {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+#school-tools button {
+  border: 0;
+  border-radius: 25px;
+  padding: 13px 18px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 3px 12px #999;
+}
+.tool-blue { background: #2878d0; }
+.tool-green { background: #159b70; }
+.tool-purple { background: #8052c9; }
+
+.school-box {
+  display: none;
+  position: fixed;
+  inset: 5%;
+  z-index: 99998;
+  background: white;
+  padding: 22px;
+  border-radius: 18px;
+  overflow-y: auto;
+  box-shadow: 0 0 0 100vmax #0008;
+}
+.school-box h2 { color: #2878d0; }
+.school-box input,
+.school-box textarea,
+.school-box select {
+  width: 100%;
+  padding: 11px;
+  margin: 7px 0;
+  box-sizing: border-box;
+  border: 1px solid #bbb;
+  border-radius: 8px;
+}
+.school-box button {
+  padding: 10px 16px;
+  margin: 5px;
+  border: 0;
+  border-radius: 8px;
+  background: #2878d0;
+  color: white;
+  cursor: pointer;
+}
+.close-tool { background: #d94343 !important; }
+</style>
+
+<div id="school-tools">
+  <button class="tool-blue" onclick="openSchoolBox('fileBox')">📁 Файл</button>
+  <button class="tool-green" onclick="openSchoolBox('quizBox')">📝 Дасгал</button>
+  <button class="tool-purple" onclick="openSchoolBox('chatBox')">🤖 Ухаалаг багш</button>
+</div>
+
+<!-- ФАЙЛЫН ХЭСЭГ -->
+<div class="school-box" id="fileBox">
+  <button class="close-tool" onclick="closeSchoolBox('fileBox')">✖ Хаах</button>
+  <h2>📁 Сургалтын файл</h2>
+  <p>Файл сонгож оруулна уу.</p>
+  <input type="file" id="schoolFile">
+  <button onclick="saveSchoolFile()">Файл хадгалах</button>
+  <h3>Оруулсан файлууд</h3>
+  <div id="fileList"></div>
+</div>
+
+<!-- ДАСГАЛЫН ХЭСЭГ -->
+<div class="school-box" id="quizBox">
+  <button class="close-tool" onclick="closeSchoolBox('quizBox')">✖ Хаах</button>
+  <h2>📝 Түүхийн дасгал ажил</h2>
+  <p><b>Асуулт:</b> Түүхийн шинжлэх ухаан юуг судалдаг вэ?</p>
+  <label><input type="radio" name="answer" value="a"> Ирээдүйг таамаглах</label><br>
+  <label><input type="radio" name="answer" value="b"> Хүн төрөлхтний өнгөрсөн үеийг судлах</label><br>
+  <label><input type="radio" name="answer" value="c"> Зөвхөн байгалийг судлах</label><br>
+  <button onclick="checkSchoolAnswer()">Хариулт шалгах</button>
+  <div id="quizResult"></div>
+</div>
+
+<!-- ЧАТБОТЫН ХЭСЭГ -->
+<div class="school-box" id="chatBox">
+  <button class="close-tool" onclick="closeSchoolBox('chatBox')">✖ Хаах</button>
+  <h2>🤖 ТҮҮХИЙН УХААЛАГ БАГШ</h2>
+  <p>8-р ангийн түүхийн хичээлийн талаар асуултаа бичээрэй.</p>
+  <div id="chatMessages" style="background:#f1f5fb;padding:12px;border-radius:10px;min-height:120px">
+    <p><b>Ухаалаг багш:</b> Сайн байна уу? Түүхийн хичээлээр юу мэдэхийг хүсэж байна вэ?</p>
+  </div>
+  <textarea id="chatQuestion" placeholder="Асуултаа энд бичнэ үү..."></textarea>
+  <button onclick="sendHistoryQuestion()">Илгээх</button>
+</div>
+
+<script>
+function openSchoolBox(id) {
+  document.getElementById(id).style.display = "block";
+  if (id === "fileBox") showSchoolFiles();
+}
+
+function closeSchoolBox(id) {
+  document.getElementById(id).style.display = "none";
+}
+
+/* ФАЙЛ ХАДГАЛАХ */
+function saveSchoolFile() {
+  const input = document.getElementById("schoolFile");
+  const file = input.files[0];
+
+  if (!file) {
+    alert("Эхлээд файл сонгоно уу.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    const files = JSON.parse(localStorage.getItem("schoolFiles") || "[]");
+
+    files.push({
+      name: file.name,
+      type: file.type,
+      data: e.target.result
+    });
+
+    try {
+      localStorage.setItem("schoolFiles", JSON.stringify(files));
+      alert("Файл энэ төхөөрөмжийн браузерт хадгалагдлаа.");
+      input.value = "";
+      showSchoolFiles();
+    } catch (error) {
+      alert("Хадгалах зай хүрэлцэхгүй байна. Жижиг файл сонгоно уу.");
+    }
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function showSchoolFiles() {
+  const files = JSON.parse(localStorage.getItem("schoolFiles") || "[]");
+  const list = document.getElementById("fileList");
+
+  list.innerHTML = "";
+
+  files.forEach((file, index) => {
+    const item = document.createElement("p");
+    const link = document.createElement("a");
+
+    link.href = file.data;
+    link.download = file.name;
+    link.textContent = "⬇ " + file.name;
+
+    item.appendChild(link);
+
+    const remove = document.createElement("button");
+    remove.textContent = "Устгах";
+    remove.onclick = function() {
+      const current = JSON.parse(localStorage.getItem("schoolFiles") || "[]");
+      current.splice(index, 1);
+      localStorage.setItem("schoolFiles", JSON.stringify(current));
+      showSchoolFiles();
+    };
+
+    item.appendChild(remove);
+    list.appendChild(item);
+  });
+
+  if (files.length === 0) {
+    list.textContent = "Одоогоор файл оруулаагүй байна.";
+  }
+}
+
+/* ДАСГАЛЫН ХАРИУЛТ */
+function checkSchoolAnswer() {
+  const answer = document.querySelector('input[name="answer"]:checked');
+  const result = document.getElementById("quizResult");
+
+  if (!answer) {
+    result.innerHTML = "Хариултаа сонгоно уу.";
+    return;
+  }
+
+  if (answer.value === "b") {
+    result.innerHTML =
+      "✅ Зөв хариуллаа! Түүх нь хүн төрөлхтний өнгөрсөн үе, үйл явдал, хөгжил өөрчлөлтийг судалдаг.";
+  } else {
+    result.innerHTML =
+      "❌ Дахин бодоод үзээрэй. Түүх нь хүн төрөлхтний өнгөрсөн үеийг судалдаг шинжлэх ухаан юм.";
+  }
+}
+
+/* ЧАТБОТЫН ЭХНИЙ ТУРШИЛТ */
+function sendHistoryQuestion() {
+  const input = document.getElementById("chatQuestion");
+  const messages = document.getElementById("chatMessages");
+  const question = input.value.trim();
+
+  if (!question) return;
+
+  const userMessage = document.createElement("p");
+  userMessage.textContent = "👩‍🎓 Та: " + question;
+  messages.appendChild(userMessage);
+
+  const reply = document.createElement("p");
+  reply.innerHTML =
+    "<b>🤖 Ухаалаг багш:</b> " +
+    "Таны асуултыг хүлээн авлаа. Одоогоор энэ нь туршилтын чатбот бөгөөд " +
+    "8-р ангийн сурах бичгийн агуулгатай холбогдоогүй байна. " +
+    "Жинхэнэ AI багш болгохын тулд сурах бичгийн эх сурвалж болон AI холболт нэмнэ.";
+
+  messages.appendChild(reply);
+  input.value = "";
+}
+</script>
 </script></body></html>
