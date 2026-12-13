@@ -1,534 +1,421 @@
-<!DOCTYPE html>
-<html lang="mn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sansarmaa School</title>
+/* =====================================
+   ШИНЭЧИЛСЭН ФАЙЛЫН САН БА ХАДГАЛАЛТ
+===================================== */
 
-<style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f1f5f9;
-  color:#1e293b;
+let submissions = [];
+
+const DB_NAME = 'SansarmaaSchoolDB';
+const STORE_NAME = 'schoolFiles';
+
+function openSchoolDB() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+
+        request.onupgradeneeded = e => {
+            const db = e.target.result;
+
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME, {
+                    keyPath: 'id'
+                });
+            }
+        };
+
+        request.onsuccess = e => resolve(e.target.result);
+        request.onerror = () => reject(request.error);
+    });
 }
-header{
-  background:#173b70;
-  color:white;
-  padding:22px 15px;
-  text-align:center;
+
+async function saveSchoolFile(file) {
+    const db = await openSchoolDB();
+
+    return new Promise((resolve, reject) => {
+        const id = Date.now() + '_' + Math.random()
+            .toString(36).slice(2);
+
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+
+        tx.objectStore(STORE_NAME).put({
+            id: id,
+            name: file.name,
+            type: file.type,
+            blob: file
+        });
+
+        tx.oncomplete = () => resolve(id);
+        tx.onerror = () => reject(tx.error);
+    });
 }
-header h1{margin:0 0 7px}
-header p{margin:0;color:#dbeafe}
-.container{
-  max-width:1050px;
-  margin:25px auto;
-  padding:15px;
+
+async function openSchoolFile(id, download = false) {
+    const db = await openSchoolDB();
+
+    const file = await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const request = tx.objectStore(STORE_NAME).get(id);
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+
+    if (!file) {
+        toast('Файл олдсонгүй');
+        return;
+    }
+
+    const url = URL.createObjectURL(file.blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+
+    if (download) {
+        a.download = file.name;
+    }
+
+    a.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
-.card{
-  background:white;
-  padding:22px;
-  border-radius:15px;
-  box-shadow:0 3px 12px #00000012;
-  margin-bottom:18px;
+
+async function deleteSchoolFile(id) {
+    const db = await openSchoolDB();
+
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+
+        tx.objectStore(STORE_NAME).delete(id);
+
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+    });
 }
-h2{color:#173b70}
-.roles{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:18px;
+
+/* МЭДЭЭЛЭЛ ХАДГАЛАХ */
+
+function saveSchoolData() {
+    const data = {
+        students,
+        schedule,
+        news,
+        tasks,
+        files,
+        tests,
+        chats,
+        teacher,
+        submissions
+    };
+
+    localStorage.setItem(
+        'sansarmaa_school_data',
+        JSON.stringify(data)
+    );
 }
-.role{
-  text-align:center;
-  border:2px solid #dbeafe;
-  cursor:pointer;
-  transition:.2s;
+
+function loadSchoolData() {
+    try {
+        const data = JSON.parse(
+            localStorage.getItem('sansarmaa_school_data')
+        );
+
+        if (!data) return;
+
+        if (data.students) students.splice(0, students.length, ...data.students);
+        if (data.schedule) schedule = data.schedule;
+        if (data.news) news = data.news;
+        if (data.tasks) tasks = data.tasks;
+        if (data.files) files = data.files;
+        if (data.tests) tests = data.tests;
+        if (data.chats) chats = data.chats;
+        if (data.teacher) teacher = data.teacher;
+        if (data.submissions) submissions = data.submissions;
+
+    } catch (e) {
+        console.error('Мэдээлэл уншихад алдаа гарлаа:', e);
+    }
 }
-.role:hover{
-  border-color:#2563eb;
-  transform:translateY(-3px);
-}
-.icon{font-size:45px}
-button{
-  border:0;
-  border-radius:9px;
-  background:#2563eb;
-  color:white;
-  padding:11px 18px;
-  cursor:pointer;
-  font-size:15px;
-  margin:5px 3px;
-}
-button:hover{background:#173b70}
-input,textarea,select{
-  width:100%;
-  padding:12px;
-  margin:7px 0 13px;
-  border:1px solid #cbd5e1;
-  border-radius:8px;
-  font-size:15px;
-}
-textarea{min-height:85px}
-.hidden{display:none}
-.logout{background:#dc2626}
-.item{
-  background:#f8fafc;
-  border-left:4px solid #2563eb;
-  padding:14px;
-  margin:10px 0;
-  border-radius:7px;
-  overflow-wrap:anywhere;
-}
-.small{color:#64748b;font-size:13px}
-footer{
-  text-align:center;
-  padding:25px;
-  color:#64748b;
-}
-.chat-button{
-  position:fixed;
-  right:20px;
-  bottom:20px;
-  border-radius:50%;
-  width:60px;
-  height:60px;
-  font-size:27px;
-  box-shadow:0 3px 12px #0004;
-}
-#chatBox{
-  position:fixed;
-  right:20px;
-  bottom:90px;
-  width:min(330px,calc(100% - 40px));
-  background:white;
-  border-radius:14px;
-  padding:15px;
-  box-shadow:0 3px 20px #0003;
-}
-</style>
-</head>
 
-<body>
+/* ХУУЧИН RENDER-ИЙГ ХАДГАЛАХ */
 
-<header>
-  <h1>🏫 SANSARMAA SCHOOL</h1>
-  <p>Мэдлэг боловсрол — Ирээдүйн амжилт</p>
-</header>
+const oldRender = render;
 
-<div class="container">
-
-<!-- НҮҮР ХУУДАС -->
-<section id="home">
-  <div class="card" style="text-align:center">
-    <h2>Тавтай морилно уу!</h2>
-    <p>Та өөрийн эрхээр нэвтэрч сургалтын системийг ашиглана уу.</p>
-  </div>
-
-  <div class="roles">
-    <div class="card role" onclick="showLogin('teacher')">
-      <div class="icon">👩‍🏫</div>
-      <h2>Багш</h2>
-      <p>Материал, даалгавар, дүн, ирц</p>
-      <button>Багшаар нэвтрэх</button>
-    </div>
-
-    <div class="card role" onclick="showLogin('student')">
-      <div class="icon">🎓</div>
-      <h2>Сурагч</h2>
-      <p>Хичээл, материал, даалгавар</p>
-      <button>Сурагчаар нэвтрэх</button>
-    </div>
-
-    <div class="card role" onclick="showLogin('parent')">
-      <div class="icon">👨‍👩‍👧</div>
-      <h2>Эцэг эх</h2>
-      <p>Хүүхдийн дүн, ирцийн мэдээлэл</p>
-      <button>Эцэг эхээр нэвтрэх</button>
-    </div>
-  </div>
-</section>
-
-<!-- НЭВТРЭХ ХЭСЭГ -->
-<section id="login" class="hidden">
-  <div class="card">
-    <button onclick="goHome()">← Буцах</button>
-    <h2 id="loginTitle">Нэвтрэх</h2>
-
-    <label>Нэвтрэх нэр</label>
-    <input id="username" placeholder="Нэвтрэх нэр">
-
-    <label>Нууц үг</label>
-    <input id="password" type="password" placeholder="Нууц үг">
-
-    <button onclick="login()">Нэвтрэх</button>
-
-    <p class="small" id="loginHint"></p>
-    <p id="loginError" style="color:red"></p>
-  </div>
-</section>
-
-<!-- БАГШИЙН ХЭСЭГ -->
-<section id="teacher" class="hidden">
-  <div class="card">
-    <button class="logout" onclick="logout()">Гарах</button>
-    <h2>👩‍🏫 Багшийн самбар</h2>
-    <p>Сургалтын мэдээллээ энд удирдана.</p>
-  </div>
-
-  <div class="card">
-    <h2>📚 Хичээлийн материал нэмэх</h2>
-    <input id="materialTitle" placeholder="Материалын гарчиг">
-    <textarea id="materialText" placeholder="Материалын тайлбар эсвэл хичээлийн агуулга"></textarea>
-    <input id="materialLink" placeholder="Материалын холбоос (байвал)">
-    <button onclick="addMaterial()">Материал нэмэх</button>
-  </div>
-
-  <div class="card">
-    <h2>📝 Даалгавар өгөх</h2>
-    <input id="taskTitle" placeholder="Даалгаврын нэр">
-    <textarea id="taskText" placeholder="Даалгаврын заавар"></textarea>
-    <input id="taskDate" type="date">
-    <button onclick="addTask()">Даалгавар нэмэх</button>
-  </div>
-
-  <div class="card">
-    <h2>📊 Сурагчийн дүн оруулах</h2>
-    <input id="gradeStudent" placeholder="Сурагчийн нэр">
-    <input id="gradeSubject" placeholder="Хичээлийн нэр">
-    <input id="gradeValue" type="number" min="0" max="100" placeholder="Дүн (0-100)">
-    <button onclick="addGrade()">Дүн хадгалах</button>
-  </div>
-
-  <div class="card">
-    <h2>📅 Ирц бүртгэх</h2>
-    <input id="attendanceStudent" placeholder="Сурагчийн нэр">
-    <select id="attendanceStatus">
-      <option value="Ирсэн">Ирсэн</option>
-      <option value="Тасалсан">Тасалсан</option>
-      <option value="Өвчтэй">Өвчтэй</option>
-      <option value="Чөлөөтэй">Чөлөөтэй</option>
-    </select>
-    <button onclick="addAttendance()">Ирц хадгалах</button>
-  </div>
-
-  <div class="card">
-    <h2>📥 Сурагчдын илгээсэн даалгавар</h2>
-    <div id="submissions"></div>
-  </div>
-</section>
-
-<!-- СУРАГЧИЙН ХЭСЭГ -->
-<section id="student" class="hidden">
-  <div class="card">
-    <button class="logout" onclick="logout()">Гарах</button>
-    <h2>🎓 Сурагчийн булан</h2>
-    <p>Хичээлийн материал болон даалгавраа хараарай.</p>
-  </div>
-
-  <div class="card">
-    <h2>📚 Хичээлийн материал</h2>
-    <div id="studentMaterials"></div>
-  </div>
-
-  <div class="card">
-    <h2>📝 Даалгавар</h2>
-    <div id="studentTasks"></div>
-  </div>
-
-  <div class="card">
-    <h2>📤 Даалгавар илгээх</h2>
-    <input id="submissionStudent" placeholder="Өөрийн нэр">
-    <input id="submissionTask" placeholder="Даалгаврын нэр">
-    <textarea id="submissionText" placeholder="Хариулт эсвэл ажлын холбоос"></textarea>
-    <button onclick="submitTask()">Даалгавар илгээх</button>
-  </div>
-
-  <div class="card">
-    <h2>📊 Миний дүн</h2>
-    <div id="studentGrades"></div>
-  </div>
-</section>
-
-<!-- ЭЦЭГ ЭХИЙН ХЭСЭГ -->
-<section id="parent" class="hidden">
-  <div class="card">
-    <button class="logout" onclick="logout()">Гарах</button>
-    <h2>👨‍👩‍👧 Эцэг эхийн булан</h2>
-    <p>Хүүхдийнхээ нэрээр хайж мэдээллийг харна уу.</p>
-    <input id="parentChild" placeholder="Хүүхдийн нэр">
-    <button onclick="showParentInfo()">Мэдээлэл харах</button>
-  </div>
-
-  <div class="card">
-    <h2>📊 Хүүхдийн дүн</h2>
-    <div id="parentGrades"></div>
-  </div>
-
-  <div class="card">
-    <h2>📅 Хүүхдийн ирц</h2>
-    <div id="parentAttendance"></div>
-  </div>
-</section>
-
-</div>
-
-<footer>
-  © 2026 SANSARMAA SCHOOL
-</footer>
-
-<!-- AI ТУСЛАХ -->
-<button class="chat-button" onclick="toggleChat()">🤖</button>
-
-<div id="chatBox" class="hidden">
-  <h3>🤖 AI туслах</h3>
-  <p class="small">Сургалтын туслах хэсэг.</p>
-  <div id="chatMessages" class="item">
-    Сайн байна уу! Би Сансармаа сургуулийн туслах байна.
-  </div>
-  <input id="chatInput" placeholder="Асуултаа бичнэ үү">
-  <button onclick="sendChat()">Илгээх</button>
-  <button onclick="toggleChat()">Хаах</button>
-</div>
-
-<script>
-const accounts = {
-  teacher:{username:"bagsh",password:"1234",title:"Багш"},
-  student:{username:"suragch",password:"1234",title:"Сурагч"},
-  parent:{username:"etseg",password:"1234",title:"Эцэг эх"}
+render = function() {
+    oldRender();
+    saveSchoolData();
 };
 
-let currentRole = "";
+/* МАТЕРИАЛЫН САН */
 
-function getData(key){
-  try{return JSON.parse(localStorage.getItem(key)) || []}
-  catch(e){return []}
+materialsView = function() {
+    return `
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>📚 Сургалтын материалын сан</h2>
+                <span class="muted">
+                    PDF, Word, PowerPoint, зураг болон бусад файл
+                </span>
+            </div>
+
+            ${role === 'teacher' ? `
+                <label class="btn">
+                    ＋ Файл нэмэх
+                    <input type="file"
+                        hidden multiple
+                        onchange="uploadFiles(this.files)">
+                </label>
+            ` : ''}
+        </div>
+
+        <input class="field"
+            placeholder="Материал хайх..."
+            oninput="searchMaterials(this.value)">
+
+        <div id="materialList">
+            ${files.map((f, i) => `
+                <div class="lesson">
+                    <div class="stat-icon">📄</div>
+
+                    <div style="flex:1">
+                        <b>${escapeHTML(f.name)}</b>
+                        <small>${escapeHTML(f.desc || '')}</small>
+                    </div>
+
+                    ${f.fileId ? `
+                        <button class="btn light tiny"
+                            onclick="openSchoolFile('${f.fileId}')">
+                            Нээх
+                        </button>
+                        <button class="btn soft tiny"
+                            onclick="openSchoolFile('${f.fileId}',true)">
+                            Татах
+                        </button>
+                    ` : f.url ? `
+                        <a class="btn light tiny"
+                            href="${f.url}" target="_blank">
+                            Нээх
+                        </a>
+                    ` : `
+                        <span class="tag amber">Файл байхгүй</span>
+                    `}
+
+                    ${role === 'teacher' ? `
+                        <button class="btn warn tiny"
+                            onclick="removeMaterial(${i})">
+                            Устгах
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('')}
+        </div>
+    </div>`;
+};
+
+function escapeHTML(text) {
+    return String(text ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[c]);
 }
 
-function saveData(key,data){
-  localStorage.setItem(key,JSON.stringify(data));
+async function uploadFiles(selectedFiles) {
+    if (!selectedFiles || !selectedFiles.length) return;
+
+    try {
+        for (const file of selectedFiles) {
+            const id = await saveSchoolFile(file);
+
+            files.push({
+                name: file.name,
+                desc: 'Багшийн байршуулсан материал',
+                fileId: id
+            });
+        }
+
+        saveSchoolData();
+        render();
+        toast('Файлууд амжилттай нэмэгдлээ');
+
+    } catch (error) {
+        console.error(error);
+        toast('Файл хадгалахад алдаа гарлаа');
+    }
 }
 
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g,function(c){
-    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
-  });
+async function removeMaterial(index) {
+    if (!confirm('Энэ материалыг устгах уу?')) return;
+
+    const file = files[index];
+
+    if (file.fileId) {
+        await deleteSchoolFile(file.fileId);
+    }
+
+    files.splice(index, 1);
+
+    saveSchoolData();
+    render();
+
+    toast('Материал устгагдлаа');
 }
 
-function showOnly(id){
-  ["home","login","teacher","student","parent"].forEach(function(x){
-    document.getElementById(x).classList.add("hidden");
-  });
-  document.getElementById(id).classList.remove("hidden");
+function searchMaterials(query) {
+    const list = $('materialList');
+
+    if (!list) return;
+
+    const q = query.toLowerCase();
+
+    list.querySelectorAll('.lesson').forEach(item => {
+        item.style.display =
+            item.textContent.toLowerCase().includes(q)
+            ? ''
+            : 'none';
+    });
 }
 
-function goHome(){
-  showOnly("home");
+/* СУРАГЧИЙН ДААЛГАВРЫН ИЛГЭЭЛТ */
+
+tasksView = function() {
+    return `
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>📝 Гэрийн даалгавар</h2>
+                <span class="muted">
+                    Даалгавар болон сурагчдын илгээлт
+                </span>
+            </div>
+
+            ${role === 'teacher' ? `
+                <button class="btn" onclick="addTask()">
+                    ＋ Даалгавар өгөх
+                </button>
+            ` : ''}
+        </div>
+
+        ${tasks.map((t, i) => `
+            <div class="item">
+                <div class="item-top">
+                    <div>
+                        <b>${escapeHTML(t.title)}</b>
+                        <p>${escapeHTML(t.body)}</p>
+                        <span class="muted">
+                            Эцсийн хугацаа: ${t.due}
+                        </span>
+                    </div>
+
+                    <span class="tag amber">
+                        ${submissions.filter(s => s.taskIndex === i).length} илгээлт
+                    </span>
+                </div>
+
+                <div class="actions">
+
+                    ${role === 'teacher' ? `
+                        <button class="btn light tiny"
+                            onclick="viewSubmissions(${i})">
+                            📥 Илгээлт харах
+                        </button>
+
+                        <button class="btn warn tiny"
+                            onclick="deleteTask(${i})">
+                            Устгах
+                        </button>
+                    ` : `
+                        <label class="btn light tiny">
+                            📤 Файл илгээх
+                            <input type="file" hidden
+                                onchange="submitTask(${i},this.files[0])">
+                        </label>
+                    `}
+
+                </div>
+            </div>
+        `).join('') || '<div class="empty">Даалгавар алга.</div>'}
+    </div>`;
+};
+
+async function submitTask(index, file) {
+    if (!file) return;
+
+    try {
+        const id = await saveSchoolFile(file);
+
+        submissions.push({
+            taskIndex: index,
+            student: selected.name,
+            code: selected.code,
+            fileName: file.name,
+            fileId: id,
+            date: new Date().toLocaleString('mn-MN')
+        });
+
+        tasks[index].sent =
+            submissions.filter(s => s.taskIndex === index).length;
+
+        saveSchoolData();
+        render();
+
+        toast('Даалгавар амжилттай илгээгдлээ');
+
+    } catch (error) {
+        console.error(error);
+        toast('Файл илгээхэд алдаа гарлаа');
+    }
 }
 
-function showLogin(role){
-  currentRole=role;
-  showOnly("login");
-  document.getElementById("loginTitle").textContent=accounts[role].title+" нэвтрэх";
-  document.getElementById("username").value="";
-  document.getElementById("password").value="";
-  document.getElementById("loginError").textContent="";
-  document.getElementById("loginHint").textContent=
-    "Туршилтын нэвтрэх нэр: "+accounts[role].username+
-    " | Нууц үг: 1234";
+function viewSubmissions(index) {
+    const list = submissions.filter(s => s.taskIndex === index);
+
+    modal(
+        'Сурагчдын илгээсэн даалгавар',
+        list.length ? list.map(s => `
+            <div class="item">
+                <b>${escapeHTML(s.student)}</b>
+                <p>${escapeHTML(s.code)}</p>
+                <p>📎 ${escapeHTML(s.fileName)}</p>
+                <small class="muted">${escapeHTML(s.date)}</small>
+
+                <div class="actions">
+                    <button class="btn light tiny"
+                        onclick="openSchoolFile('${s.fileId}')">
+                        Нээх
+                    </button>
+
+                    <button class="btn tiny"
+                        onclick="openSchoolFile('${s.fileId}',true)">
+                        Татах
+                    </button>
+                </div>
+            </div>
+        `).join('') : '<div class="empty">Одоогоор илгээлт алга.</div>',
+        '<button class="btn light" onclick="closeModal()">Хаах</button>'
+    );
 }
 
-function login(){
-  const u=document.getElementById("username").value.trim();
-  const p=document.getElementById("password").value;
-  const account=accounts[currentRole];
+function deleteTask(index) {
+    if (!confirm('Даалгаврыг устгах уу?')) return;
 
-  if(u===account.username && p===account.password){
-    showOnly(currentRole);
-    if(currentRole==="teacher") renderSubmissions();
-    if(currentRole==="student") renderStudent();
-  }else{
-    document.getElementById("loginError").textContent=
-      "Нэвтрэх нэр эсвэл нууц үг буруу байна.";
-  }
+    tasks.splice(index, 1);
+
+    submissions = submissions.filter(
+        s => s.taskIndex !== index
+    );
+
+    submissions.forEach(s => {
+        if (s.taskIndex > index) s.taskIndex--;
+    });
+
+    saveSchoolData();
+    render();
+
+    toast('Даалгавар устгагдлаа');
 }
 
-function logout(){
-  currentRole="";
-  goHome();
-}
+/* ЭХЛЭЛД МЭДЭЭЛЭЛ УНШИХ */
 
-function addMaterial(){
-  const title=document.getElementById("materialTitle").value.trim();
-  const text=document.getElementById("materialText").value.trim();
-  const link=document.getElementById("materialLink").value.trim();
-
-  if(!title || (!text && !link)){
-    alert("Гарчиг болон материалын агуулга эсвэл холбоос оруулна уу.");
-    return;
-  }
-
-  const data=getData("materials");
-  data.push({title,text,link});
-  saveData("materials",data);
-
-  alert("Материал хадгалагдлаа.");
-  document.getElementById("materialTitle").value="";
-  document.getElementById("materialText").value="";
-  document.getElementById("materialLink").value="";
-}
-
-function addTask(){
-  const title=document.getElementById("taskTitle").value.trim();
-  const text=document.getElementById("taskText").value.trim();
-  const date=document.getElementById("taskDate").value;
-
-  if(!title || !text){
-    alert("Даалгаврын нэр болон зааврыг оруулна уу.");
-    return;
-  }
-
-  const data=getData("tasks");
-  data.push({title,text,date});
-  saveData("tasks",data);
-
-  alert("Даалгавар нэмэгдлээ.");
-  document.getElementById("taskTitle").value="";
-  document.getElementById("taskText").value="";
-  document.getElementById("taskDate").value="";
-}
-
-function addGrade(){
-  const name=document.getElementById("gradeStudent").value.trim();
-  const subject=document.getElementById("gradeSubject").value.trim();
-  const value=document.getElementById("gradeValue").value;
-
-  if(!name || !subject || value==="" || Number(value)<0 || Number(value)>100){
-    alert("Нэр, хичээл, 0-100 хооронд дүн оруулна уу.");
-    return;
-  }
-
-  const data=getData("grades");
-  data.push({name,subject,value:Number(value)});
-  saveData("grades",data);
-
-  alert("Дүн хадгалагдлаа.");
-  document.getElementById("gradeStudent").value="";
-  document.getElementById("gradeSubject").value="";
-  document.getElementById("gradeValue").value="";
-}
-
-function addAttendance(){
-  const name=document.getElementById("attendanceStudent").value.trim();
-  const status=document.getElementById("attendanceStatus").value;
-
-  if(!name){
-    alert("Сурагчийн нэр оруулна уу.");
-    return;
-  }
-
-  const data=getData("attendance");
-  data.push({name,status,date:new Date().toLocaleDateString("mn-MN")});
-  saveData("attendance",data);
-
-  alert("Ирц хадгалагдлаа.");
-  document.getElementById("attendanceStudent").value="";
-}
-
-function renderStudent(){
-  const materials=getData("materials");
-  const tasks=getData("tasks");
-
-  document.getElementById("studentMaterials").innerHTML=
-    materials.length ? materials.map(m=>`
-      <div class="item">
-        <b>${escapeHTML(m.title)}</b>
-        <p>${escapeHTML(m.text)}</p>
-        ${m.link ? `<a href="${escapeHTML(m.link)}" target="_blank" rel="noopener">Материал нээх</a>` : ""}
-      </div>`).join("") : "Одоогоор материал оруулаагүй байна.";
-
-  document.getElementById("studentTasks").innerHTML=
-    tasks.length ? tasks.map(t=>`
-      <div class="item">
-        <b>${escapeHTML(t.title)}</b>
-        <p>${escapeHTML(t.text)}</p>
-        <span class="small">Дуусах хугацаа: ${escapeHTML(t.date || "Тодорхойгүй")}</span>
-      </div>`).join("") : "Одоогоор даалгавар алга.";
-
-  const grades=getData("grades");
-  document.getElementById("studentGrades").innerHTML=
-    grades.length ? grades.map(g=>`
-      <div class="item">${escapeHTML(g.subject)}: <b>${escapeHTML(g.value)}</b></div>
-    `).join("") : "Одоогоор дүн оруулаагүй байна.";
-}
-
-function submitTask(){
-  const name=document.getElementById("submissionStudent").value.trim();
-  const task=document.getElementById("submissionTask").value.trim();
-  const text=document.getElementById("submissionText").value.trim();
-
-  if(!name || !task || !text){
-    alert("Бүх талбарыг бөглөнө үү.");
-    return;
-  }
-
-  const data=getData("submissions");
-  data.push({name,task,text,date:new Date().toLocaleString("mn-MN")});
-  saveData("submissions",data);
-
-  alert("Даалгавар илгээгдлээ.");
-  document.getElementById("submissionTask").value="";
-  document.getElementById("submissionText").value="";
-}
-
-function renderSubmissions(){
-  const data=getData("submissions");
-  document.getElementById("submissions").innerHTML=
-    data.length ? data.map(s=>`
-      <div class="item">
-        <b>${escapeHTML(s.name)}</b> — ${escapeHTML(s.task)}
-        <p>${escapeHTML(s.text)}</p>
-        <span class="small">${escapeHTML(s.date)}</span>
-      </div>`).join("") : "Одоогоор даалгавар ирээгүй байна.";
-}
-
-function showParentInfo(){
-  const name=document.getElementById("parentChild").value.trim().toLowerCase();
-
-  if(!name){
-    alert("Хүүхдийн нэр оруулна уу.");
-    return;
-  }
-
-  const grades=getData("grades").filter(g=>g.name.toLowerCase()===name);
-  const attendance=getData("attendance").filter(a=>a.name.toLowerCase()===name);
-
-  document.getElementById("parentGrades").innerHTML=
-    grades.length ? grades.map(g=>`
-      <div class="item">${escapeHTML(g.subject)}: <b>${escapeHTML(g.value)}</b></div>
-    `).join("") : "Одоогоор дүн олдсонгүй.";
-
-  document.getElementById("parentAttendance").innerHTML=
-    attendance.length ? attendance.map(a=>`
-      <div class="item">${escapeHTML(a.date)} — ${escapeHTML(a.status)}</div>
-    `).join("") : "Одоогоор ирцийн мэдээлэл олдсонгүй.";
-}
-
-function toggleChat(){
-  document.getElementById("chatBox").classList.toggle("hidden");
-}
-
-function sendChat(){
-  const input=document.getElementById("chatInput");
-  const message=input.value.trim();
-  if(!message)return;
-
-  const box=document.getElementById("chatMessages");
-  box.innerHTML += "<p><b>Та:</b> "+escapeHTML(message)+"</p>";
-  box.innerHTML += "<p><b>Туслах:</b> Одоогоор AI холболт хийгдээгүй байна. Багшаасаа лавлах эсвэл сургалтын материалаа шалгана уу.</p>";
-  input.value="";
-}
-</script>
-
-</body>
-</html>
+loadSchoolData();
